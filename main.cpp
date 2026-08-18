@@ -5,6 +5,7 @@
 #include <fstream>
 #include <cstring>
 #include <unistd.h>
+#include <chrono>
 
 using namespace std;
 
@@ -22,8 +23,10 @@ struct Record {
     }
 };
 
+size_t SALT;
+
 int get_bucket(const string& key) {
-    return hash<string>{}(key) % 20;
+    return (hash<string>{}(key) ^ SALT) % 20;
 }
 
 void insert(const string& key, int value) {
@@ -119,6 +122,8 @@ void find(const string& key) {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
+
+    SALT = chrono::steady_clock::now().time_since_epoch().count();
 
     int n;
     if (!(cin >> n)) return 0;
