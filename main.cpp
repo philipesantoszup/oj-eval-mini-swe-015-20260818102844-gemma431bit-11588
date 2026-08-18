@@ -23,11 +23,7 @@ struct Record {
 };
 
 int get_bucket(const string& key) {
-    unsigned long hash = 5381;
-    for (char c : key) {
-        hash = ((hash << 5) + hash) + c;
-    }
-    return hash % 20;
+    return hash<string>{}(key) % 20;
 }
 
 void insert(const string& key, int value) {
@@ -51,14 +47,14 @@ void insert(const string& key, int value) {
 
     auto it = lower_bound(records.begin(), records.end(), new_rec);
     if (it != records.end() && *it == new_rec) {
-        return; // Already exists, no need to rewrite the file if it hasn't changed
+        return; 
     }
 
     records.insert(it, new_rec);
 
     ofstream ofs(filename, ios::binary | ios::trunc);
-    for (const auto& rec : records) {
-        ofs.write((char*)&rec, sizeof(Record));
+    if (ofs) {
+        ofs.write((char*)records.data(), records.size() * sizeof(Record));
     }
 }
 
@@ -85,8 +81,8 @@ void remove(const string& key, int value) {
     if (it != records.end() && *it == target) {
         records.erase(it);
         ofstream ofs(filename, ios::binary | ios::trunc);
-        for (const auto& rec : records) {
-            ofs.write((char*)&rec, sizeof(Record));
+        if (ofs) {
+            ofs.write((char*)records.data(), records.size() * sizeof(Record));
         }
     }
 }
